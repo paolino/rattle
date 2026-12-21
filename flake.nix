@@ -106,6 +106,21 @@
     {
       packages.${system} = {
         inherit lean translator;
+
+        cache-tools = pkgs.buildEnv {
+          name = "rattle-cache-tools";
+          paths = [ pkgs.jq pkgs.diffutils ];
+        };
+
+        # Pin the downloadable standalone compiler independently of upstream HEAD.
+        prebuilt = let
+          binary = pkgs.fetchurl {
+            url = "https://github.com/paolino/rattle/releases/download/nix-3237c14/rattle";
+            hash = "sha256-0fOk/ndeCQz1rqmTDVo15pRnk3JmF3Lz6Q4DIdn2k38=";
+          };
+        in pkgs.runCommand "rattle-bin-3237c14" { meta.mainProgram = "rattle"; } ''
+          install -Dm755 ${binary} "$out/bin/rattle"
+        '';
         inherit (translation) antt-core dump translator-rust;
 
         # Stage 0 only: the AnTT proof checker, about twenty minutes on the reference host.

@@ -4,6 +4,39 @@ This flake builds [Rattle](https://github.com/anthropics/rattle/tree/3237c1496bb
 and runs the upstream `small` translation pipeline on named Lean modules.
 The translator can be used without building the self-hosted compiler.
 
+## Use the compiler without compiling it
+
+For the standalone compiler pinned to upstream `3237c14`, use Nix with flakes.
+
+```sh
+nix shell github:lambdasistemi/rattle#prebuilt
+```
+
+For Rattle **and** the AnTT checker, copy the complete content-addressed closure.
+These commands use Nix with the nix-command feature. They need no extra signing key.
+
+```sh
+root=/nix/store/g3w6zd9vmm714cfzy2l0772956246pg5-rattle-0-unstable-3237c14
+nix copy --from https://github.com/paolino/rattle/releases/download/nix-3237c14 "$root"
+nix shell "$root"
+```
+
+Use `nix profile add "$root"` to keep both tools on PATH. The content address
+pins all 24 store paths. The executable hash below is unchanged after conversion.
+The Lean translator has a separate package.
+
+## Daily upstream merge
+
+At 02:17 UTC the [organization workflow](https://github.com/lambdasistemi/rattle/actions/workflows/nix.yml)
+runs on EPYC. It also supports manual dispatch on main. It merges upstream main
+locally, stops for conflicts or changes to the fork's workflow and packaging,
+builds the full compiler with Nix and runs the translation check. Nix can reuse
+an unchanged derivation. A separate job verifies the merged tree matches the
+build before pushing to main. It publishes the closure once per upstream
+revision. Each [release](https://github.com/lambdasistemi/rattle/releases)
+includes its own pinned install commands. The standalone package above stays
+at its named release until its URL and hash are updated together.
+
 ## Check a project
 
 Use Nix with flakes and a Linux sandbox. Build the Lean project first

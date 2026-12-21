@@ -16,5 +16,6 @@ printf '%s\n' "$ca" > "$dest/store-path"
 cp "$root/bin/rattle" "$dest/rattle"
 (cd "$dest" && sha256sum rattle > SHA256SUMS)
 nix copy --from "file://$dest" --to "local?root=$work/empty" "$ca"
+rmdir "$dest"/{nar,log,realisations}
 cmp "$root/bin/rattle" "$work/empty$ca/bin/rattle"
 echo "Verified $ca"
